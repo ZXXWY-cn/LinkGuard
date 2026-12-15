@@ -598,10 +598,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case 'RESUME_DOWNLOAD': {
         const id = Number(message.downloadId);
         if (Number.isFinite(id)) {
-          try {
-            await chrome.downloads.resume(id);
-          } catch {
-            // Download may already be completed or cancelled
+          if (chrome.downloads?.resume) {
+            try {
+              await chrome.downloads.resume(id);
+            } catch {
+              // Download may already be completed or cancelled
+            }
           }
           await removePendingDownload(id);
         }
@@ -612,11 +614,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case 'CANCEL_DOWNLOAD': {
         const id = Number(message.downloadId);
         if (Number.isFinite(id)) {
-          try {
-            await chrome.downloads.cancel(id);
-            await chrome.downloads.erase({ id });
-          } catch {
-            // Ignore if already removed
+          if (chrome.downloads?.cancel) {
+            try {
+              await chrome.downloads.cancel(id);
+              await chrome.downloads.erase({ id });
+            } catch {
+              // Ignore if already removed
+            }
           }
           await removePendingDownload(id);
         }
@@ -685,69 +689,74 @@ chrome.webNavigation.onBeforeNavigate.addListener((details) => {
 });
 
 // Download guard for fake high-speed downloaders, double extensions, and untrusted executables
-chrome.downloads.onCreated.addListener((downloadItem) => {
-  (async () => {
-    await ensureInitialized();
-    if (!state.settings.enabled || !state.settings.enableDownloadGuard) return;
+// Guarded because Safari Web Extensions do not support chrome.downloads or chrome.notifications.
+if (chrome.downloads && chrome.downloads.onCreated) {
+  chrome.downloads.onCreated.addListener((downloadItem) => {
+    (async () => {
+      await ensureInitialized();
+      if (!state.settings.enabled || !state.settings.enableDownloadGuard) return;
 
-    const targetUrl = downloadItem.finalUrl || downloadItem.url || '';
-    if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;
+      const targetUrl = downloadItem.finalUrl || downloadItem.url || '';
+      if (!targetUrl || !/^https?:\/\//i.test(targetUrl)) return;
 
-    const whitelistSet = new Set(state.whitelist);
-    const assessment = evaluateDownloadRisk(
-      {
+      const whitelistSet = new Set(state.whitelist);
+      const assessment = evaluateDownloadRisk(
+        {
+          url: targetUrl,
+          filename: downloadItem.filename || '',
+          fileSize: downloadItem.fileSize ?? downloadItem.totalBytes ?? -1,
+          referrer: downloadItem.referrer || '',
+        },
+        whitelistSet
+      );
+
+      const shouldPause =
+        assessment.level === 'danger' ||
+        (state.settings.protectionLevel !== 'notify' && assessment.level === 'warn');
+
+      if (!shouldPause) return;
+
+      try {
+        await chrome.downloads.pause(downloadItem.id);
+      } catch {
+        // Some instant downloads finish before pause; still alert user
+      }
+
+      await savePendingDownload(downloadItem.id, assessment);
+      await incrementStat('downloadBlockedCount', 1);
+      await appendLog({
+        kind: 'download',
+        action: 'paused',
         url: targetUrl,
-        filename: downloadItem.filename || '',
-        fileSize: downloadItem.fileSize ?? downloadItem.totalBytes ?? -1,
-        referrer: downloadItem.referrer || '',
-      },
-      whitelistSet
-    );
-
-    const shouldPause =
-      assessment.level === 'danger' ||
-      (state.settings.protectionLevel !== 'notify' && assessment.level === 'warn');
-
-    if (!shouldPause) return;
-
-    try {
-      await chrome.downloads.pause(downloadItem.id);
-    } catch {
-      // Some instant downloads finish before pause; still alert user
-    }
-
-    await savePendingDownload(downloadItem.id, assessment);
-    await incrementStat('downloadBlockedCount', 1);
-    await appendLog({
-      kind: 'download',
-      action: 'paused',
-      url: targetUrl,
-      domain: assessment.domain,
-      filename: assessment.filename,
-      level: assessment.level,
-      score: assessment.score,
-      reasons: assessment.reasons.map((r) => r.title),
-    });
-
-    try {
-      chrome.notifications.create(`lg-dl-${downloadItem.id}`, {
-        type: 'basic',
-        iconUrl: chrome.runtime.getURL('assets/icons/icon128.png'),
-        title: 'LinkGuard 灵盾已暂停高危下载',
-        message: `${assessment.filename || targetUrl} 存在木马或假下载器风险，请确认后再决定。`,
-        priority: 2,
+        domain: assessment.domain,
+        filename: assessment.filename,
+        level: assessment.level,
+        score: assessment.score,
+        reasons: assessment.reasons.map((r) => r.title),
       });
-    } catch {
-      // Ignore notification errors
-    }
 
-    const reviewUrl = `${chrome.runtime.getURL(
-      'src/pages/blocked.html'
-    )}?mode=download&downloadId=${downloadItem.id}`;
-    try {
-      await chrome.tabs.create({ url: reviewUrl });
-    } catch {
-      // Ignore tab creation failure
-    }
-  })().catch(() => {});
-});
+      if (chrome.notifications && chrome.notifications.create) {
+        try {
+          chrome.notifications.create(`lg-dl-${downloadItem.id}`, {
+            type: 'basic',
+            iconUrl: chrome.runtime.getURL('assets/icons/icon128.png'),
+            title: 'LinkGuard 灵盾已暂停高危下载',
+            message: `${assessment.filename || targetUrl} 存在木马或假下载器风险，请确认后再决定。`,
+            priority: 2,
+          });
+        } catch {
+          // Ignore notification errors
+        }
+      }
+
+      const reviewUrl = `${chrome.runtime.getURL(
+        'src/pages/blocked.html'
+      )}?mode=download&downloadId=${downloadItem.id}`;
+      try {
+        await chrome.tabs.create({ url: reviewUrl });
+      } catch {
+        // Ignore tab creation failure
+      }
+    })().catch(() => {});
+  });
+}

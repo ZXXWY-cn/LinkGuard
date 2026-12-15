@@ -90,18 +90,22 @@ def check_js_syntax() -> None:
     assert os.path.isfile(JSC_BIN), f"Missing jsc binary at {JSC_BIN}"
 
     js_files = []
-    for base in (EXT_DIR, os.path.join(ROOT, "worker")):
+    for base in (EXT_DIR, os.path.join(ROOT, "worker"), os.path.join(ROOT, "userscript")):
         for dirpath, _, filenames in os.walk(base):
             for name in filenames:
                 if name.endswith(".js"):
                     js_files.append(os.path.join(dirpath, name))
 
-    # Verify classic content scripts have no import/export
-    for cs_name in ("link-guard.js", "clickfix-main-hook.js"):
-        cs_path = os.path.join(EXT_DIR, "src", "content", cs_name)
+    # Verify classic scripts & userscript have no import/export
+    classic_scripts = [
+        os.path.join(EXT_DIR, "src", "content", "link-guard.js"),
+        os.path.join(EXT_DIR, "src", "content", "clickfix-main-hook.js"),
+        os.path.join(ROOT, "userscript", "linkguard.user.js"),
+    ]
+    for cs_path in classic_scripts:
         with open(cs_path, "r", encoding="utf-8") as f:
             cs_src = f.read()
-        assert "export " not in cs_src and "\nimport " not in cs_src, f"{cs_name} must not use import/export"
+        assert "export " not in cs_src and "\nimport " not in cs_src, f"{cs_path} must not use import/export"
 
     for path in sorted(js_files):
         is_mod = path in MODULE_JS_FILES

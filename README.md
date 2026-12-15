@@ -31,7 +31,7 @@
 
 ## 本地安装与使用
 
-### 1. 加载扩展到 Chrome / Edge
+### 1. 加载扩展到 Chrome / Edge（Windows / macOS / Linux 通用）
 1. 打开浏览器扩展管理页面：
    - Chrome：`chrome://extensions/`
    - Edge：`edge://extensions/`
@@ -39,7 +39,27 @@
 3. 点击 **「加载已解压的扩展程序」**，选择本项目的 `extension/` 目录：
    `/Users/mh/Downloads/github用/LinkGuard/extension`
 
-### 2. 使用本地靶场测试效果
+### 2. macOS Safari 使用指南
+
+由于 Safari 不支持直接加载解压文件夹，本项目提供两种 Safari 接入方式：
+
+#### 方案 A：免 Xcode 即装即用（推荐，适合普通用户）
+1. 在 Mac App Store 免费安装开源 Safari 扩展 **[Userscripts](https://apps.apple.com/app/userscripts/id1463298887)**（或 Tampermonkey）。
+2. 打开 Safari → **设置 → 扩展**，勾选启用 **Userscripts** 并授予访问所有网页权限。
+3. 点击 Safari 工具栏中的 Userscripts 图标，将脚本目录设置（或复制粘贴）为本项目的：
+   `userscript/linkguard.user.js`
+4. 即可在 Safari 中获得：**悬停预检徽标、点击前高危弹窗拦截、中文仿冒/假下载器识别、Open-Redirect 穿透、百度/必应/Google 搜索风险标注、ClickFix 剪贴板木马拦截**以及**每 24 小时自动同步公开钓鱼库**。
+
+#### 方案 B：使用 Xcode 打包原生 Safari Web Extension
+若本机已安装完整版 Xcode，可直接运行一键转换脚本生成 macOS 原生 Safari 扩展工程：
+
+```bash
+bash scripts/build_safari.sh
+```
+
+> 注：Safari Web Extension 平台本身不提供 `chrome.downloads` API，已自动兼容跳过下载流监控，其余前置点击拦截与网页防护功能完整可用。
+
+### 3. 使用本地靶场测试效果
 由于浏览器安全限制，建议通过本地 HTTP 服务打开测试页：
 
 ```bash
@@ -83,7 +103,8 @@ LinkGuard/
 │       ├── content/           # Content Script（悬停预检、点击前拦截、Shadow DOM 弹窗、ClickFix 防护）
 │       └── pages/             # Popup 弹窗、Options 设置页、Blocked 拦截页
 ├── worker/                    # Cloudflare Worker 短链还原服务
-├── scripts/                   # 图标生成脚本 & 开源威胁库构建脚本
+├── userscript/                # Safari 免 Xcode 独立用户脚本（Userscripts / Tampermonkey）
+├── scripts/                   # 图标生成、威胁库构建与 Safari 转换脚本
 ├── demo/                      # 本地安全测试靶场页面
 ├── tests/                     # 单元测试与插件完整性校验脚本
 └── .github/workflows/         # 每日自动更新 blocklist.json 的 GitHub Actions
