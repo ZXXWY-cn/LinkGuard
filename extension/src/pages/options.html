@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkGuard 灵盾 — 设置与规则中心</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="../../assets/icons/icon48.png" alt="LinkGuard" class="logo" />
+        <div>
+          <h1>LinkGuard 灵盾 — 设置中心</h1>
+          <p>自定义前置拦截策略、中文木马防护、短链还原与威胁情报接口</p>
+        </div>
+      </div>
+      <div id="save-toast" class="save-toast hidden">已自动保存</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Protection Mode & Switches -->
+    <section class="card">
+      <h2>防护模式与核心开关</h2>
+      <div class="field-group">
+        <label for="protection-level" class="field-label">拦截灵敏度</label>
+        <select id="protection-level" class="select">
+          <option value="standard">标准模式（推荐）：点击前拦截高危与可疑链接，页面导航拦截高危链接</option>
+          <option value="strict">严格模式：所有可疑与高危链接均强制拦截确认</option>
+          <option value="notify">仅提醒模式：不阻断跳转，仅在角落提示风险与记录日志</option>
+        </select>
+      </div>
+
+      <div class="toggles-grid">
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-enabled" />
+          <span><strong>启用全局防护</strong><small>总开关，关闭后所有检测将暂停</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-hover" />
+          <span><strong>悬停预检（0 延迟体验）</strong><small>鼠标悬停链接 150ms 后提前后台检测并缓存</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-preclick" />
+          <span><strong>点击前弹窗拦截</strong><small>点击链接时阻断高危跳转并在当前页弹窗警示</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-nav" />
+          <span><strong>导航兜底拦截</strong><small>通过 webNavigation 拦截 JS 跳转与地址栏输入</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-download" />
+          <span><strong>高危下载与假高速下载器防护</strong><small>自动暂停可疑 .exe/.apk/双扩展名及山寨下载器</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-clickfix" />
+          <span><strong>ClickFix 剪贴板木马防护</strong><small>拦截假人机验证向剪贴板写入 PowerShell 等恶意指令</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-search-badges" />
+          <span><strong>搜索引擎结果页风险标注</strong><small>在百度 / 必应 / Google 搜索结果旁提前标出高危链接与商业推广提醒</small></span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="opt-auto-sync" />
+          <span><strong>每日自动更新公开钓鱼与木马库</strong><small>后台自动同步 OpenPhish、Phishing.Database 与中文恶意网址库，无需任何手动操作</small></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Whitelist & Custom Blacklist -->
+    <section class="grid-two">
+      <div class="card">
+        <h2>信任白名单</h2>
+        <p class="desc">白名单域名将直接秒级放行（仍防范 @ 障眼法与双扩展名木马）。</p>
+        <form id="whitelist-form" class="inline-form">
+          <input type="text" id="whitelist-input" class="input" placeholder="例如：example.com" />
+          <button type="submit" class="btn btn-primary">添加</button>
+        </form>
+        <div id="whitelist-chips" class="chip-list"></div>
+      </div>
+
+      <div class="card">
+        <h2>个人拦截黑名单</h2>
+        <p class="desc">命中个人黑名单的域名将无条件触发最高级别拦截。</p>
+        <form id="blacklist-form" class="inline-form">
+          <input type="text" id="blacklist-input" class="input" placeholder="例如：bad-site.xyz" />
+          <button type="submit" class="btn btn-danger">拉黑</button>
+        </form>
+        <div id="blacklist-chips" class="chip-list"></div>
+      </div>
+    </section>
+
+    <!-- Cloud APIs & Shortlink Resolver -->
+    <section class="card">
+      <h2>短链还原与云端威胁情报（可选）</h2>
+      <p class="desc">所有云端接口均在本机按需调用；未配置时仅依靠本地规则与离线库工作，保护隐私且零网络延迟。</p>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label for="opt-worker-url" class="field-label">Cloudflare Workers 短链还原接口 URL</label>
+          <input
+            type="url"
+            id="opt-worker-url"
+            class="input"
+            placeholder="https://your-worker.your-name.workers.dev"
+          />
+          <small class="hint">仓库内置 worker/shortlink-resolver.js 可免费部署，用于安全展开 t.cn / bit.ly 等短链。</small>
+        </div>
+
+        <div class="field-group">
+          <label for="opt-gsb-key" class="field-label">Google Safe Browsing API Key</label>
+          <input type="password" id="opt-gsb-key" class="input" placeholder="AIza..." />
+        </div>
+
+        <div class="field-group">
+          <label for="opt-vt-key" class="field-label">VirusTotal API Key</label>
+          <input type="password" id="opt-vt-key" class="input" placeholder="64位 API Key（仅读取缓存检测报告）" />
+        </div>
+
+        <div class="field-group">
+          <label for="opt-remote-blocklist" class="field-label">自定义额外远程规则库 JSON URL（可选）</label>
+          <div class="inline-form">
+            <input
+              type="url"
+              id="opt-remote-blocklist"
+              class="input"
+              placeholder="留空即可，默认已自动同步三大公开威胁库"
+            />
+            <button type="button" id="btn-sync-blocklist" class="btn btn-outline">立即同步</button>
+          </div>
+          <small id="sync-status" class="hint">已开启每日自动同步（启动及每 24 小时自动更新公开钓鱼/木马库）。</small>
+        </div>
+      </div>
+
+      <label class="toggle-item" style="margin-top: 12px;">
+        <input type="checkbox" id="opt-urlhaus" />
+        <span><strong>启用 abuse.ch URLHaus 在线木马查询</strong><small>对未知可疑链接额外向 URLHaus 免费接口核验（会发送该 URL 至 URLHaus）</small></span>
+      </label>
+    </section>
+
+    <!-- Logs -->
+    <section class="card">
+      <div class="card-header">
+        <h2>拦截与检测日志</h2>
+        <div class="btn-group">
+          <button type="button" id="btn-export-logs" class="btn btn-outline">导出 JSON</button>
+          <button type="button" id="btn-clear-logs" class="btn btn-danger-outline">清空日志</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>类型</th>
+              <th>目标 / 域名</th>
+              <th>评分</th>
+              <th>原因</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

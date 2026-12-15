@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkGuard 灵盾 — 安全拦截警告</title>
+  <link rel="stylesheet" href="blocked.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="panel" id="panel">
+      <div class="banner danger" id="banner">
+        <img src="../../assets/icons/icon48.png" alt="LinkGuard" class="banner-icon" />
+        <div class="banner-text">
+          <h1 id="banner-title">LinkGuard 灵盾已拦截高危访问</h1>
+          <p id="banner-sub">检测到疑似木马、钓鱼或诈骗风险，已阻止加载目标内容</p>
+        </div>
+        <span class="score-pill" id="score-pill">风险评分 --/100</span>
+      </div>
+
+      <div class="content">
+        <div class="meta-box">
+          <div class="meta-label" id="target-label">被拦截的目标地址</div>
+          <div class="meta-value" id="target-url">加载中...</div>
+          <div id="extra-meta" class="extra-meta hidden"></div>
+        </div>
+
+        <h2 class="section-heading">风险诊断详情</h2>
+        <ul id="reasons-list" class="reasons-list"></ul>
+
+        <div class="actions" id="nav-actions">
+          <button type="button" id="btn-go-back" class="btn btn-primary">返回上一页（推荐）</button>
+          <button type="button" id="btn-whitelist" class="btn btn-secondary">将此域名加入白名单</button>
+          <button type="button" id="btn-allow-once" class="btn btn-ghost">仍然继续访问（本次放行）</button>
+        </div>
+
+        <div class="actions hidden" id="dl-actions">
+          <button type="button" id="btn-cancel-dl" class="btn btn-primary">取消并删除此下载（推荐）</button>
+          <button type="button" id="btn-resume-dl" class="btn btn-ghost">忽略风险恢复下载</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="blocked.js"></script>
+</body>
+</html>

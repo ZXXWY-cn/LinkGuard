@@ -1,0 +1,36 @@
+name: Update LinkGuard Threat Blocklist
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-blocklist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build blocklist.json
+        run: python3 scripts/build_blocklist.py
+
+      - name: Commit updated blocklist if changed
+        run: |
+          if ! git diff --quiet extension/src/data/blocklist.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add extension/src/data/blocklist.json
+            git commit -m "chore: update threat blocklist"
+            git push
+          else
+            echo "No changes to blocklist.json"
+          fi

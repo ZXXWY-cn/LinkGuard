@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "LinkGuard 灵盾 — 前置恶意链接防护",
+  "version": "1.1.0",
+  "description": "悬停预检与点击前拦截恶意链接、仿冒钓鱼、假高速下载器木马、短链透视及 ClickFix 剪贴板攻击，支持每日自动同步公开威胁库。",
+  "permissions": [
+    "storage",
+    "tabs",
+    "webNavigation",
+    "downloads",
+    "notifications",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/pages/popup.html",
+    "default_title": "LinkGuard 灵盾",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/clickfix-main-hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": false
+    },
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["src/content/link-guard.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "options_page": "src/pages/options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["src/pages/blocked.html"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ]
+}

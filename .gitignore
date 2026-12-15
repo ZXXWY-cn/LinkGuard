@@ -1,0 +1,10 @@
+.DS_Store
+*.log
+__pycache__/
+*.pyc
+node_modules/
+dist/
+*.zip
+*.crx
+*.pem
+.env

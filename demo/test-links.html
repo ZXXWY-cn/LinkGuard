@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LinkGuard 灵盾 — 本地安全测试靶场</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 28px 18px 60px;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero {
+      background: linear-gradient(135deg, #0f172a, #115e59);
+      color: #fff;
+      padding: 22px 26px;
+      border-radius: 16px;
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; font-size: 13.5px; color: #ccfbf1; }
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 22px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 8px;
+    }
+    .link-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .test-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }
+    .test-row a {
+      color: #0f766e;
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .test-row a:hover { text-decoration: underline; }
+    .tag {
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag-safe { background: #dcfce7; color: #166534; }
+    .tag-warn { background: #fef3c7; color: #92400e; }
+    .tag-danger { background: #fee2e2; color: #991b1b; }
+    .btn-sim {
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hint {
+      font-size: 12.5px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>LinkGuard 灵盾 — 本地安全测试靶场</h1>
+      <p>
+        请通过本地 HTTP 服务打开本页面（如 <code>python3 -m http.server 8765 -d demo</code> 访问
+        <code>http://localhost:8765/test-links.html</code>），将鼠标悬停在下方链接上观察预检徽标，点击体验前置拦截弹窗。所有恶意样本均为无害的保留/测试域名。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>1. 正常可信链接（应 0 延迟直接放行）</h2>
+      <div class="link-grid">
+        <div class="test-row">
+          <a href="https://github.com/">https://github.com/</a>
+          <span class="tag tag-safe">预期：安全放行</span>
+        </div>
+        <div class="test-row">
+          <a href="https://www.bilibili.com/">https://www.bilibili.com/</a>
+          <span class="tag tag-safe">预期：安全放行</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. 中文品牌仿冒与钓鱼测试</h2>
+      <div class="link-grid">
+        <div class="test-row">
+          <a href="https://alipay-verify-refund.top/denglu">https://alipay-verify-refund.top/denglu</a>
+          <span class="tag tag-danger">预期：高危拦截</span>
+        </div>
+        <div class="test-row">
+          <a href="https://icbc-security.xyz/update">https://icbc-security.xyz/update</a>
+          <span class="tag tag-danger">预期：高危拦截</span>
+        </div>
+        <div class="test-row">
+          <a href="https://malware-test.linkguard.invalid/payload">https://malware-test.linkguard.invalid/payload</a>
+          <span class="tag tag-danger">预期：内置黑名单拦截</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. 假高速下载器与双扩展名木马</h2>
+      <div class="link-grid">
+        <div class="test-row">
+          <a href="https://soft-down.xyz/Photoshop_%E9%AB%98%E9%80%9F%E4%B8%8B%E8%BD%BD%E5%99%A8_setup_88421.exe">
+            https://soft-down.xyz/Photoshop_高速下载器_setup_88421.exe
+          </a>
+          <span class="tag tag-danger">预期：高危拦截</span>
+        </div>
+        <div class="test-row">
+          <a href="https://file-share.cc/2026%E5%B9%B4%E7%BB%88%E5%A5%96%E6%98%8E%E7%BB%86.pdf.exe">
+            https://file-share.cc/2026年终奖明细.pdf.exe
+          </a>
+          <span class="tag tag-danger">预期：双扩展名高危拦截</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. 混淆欺骗与短链测试</h2>
+      <div class="link-grid">
+        <div class="test-row">
+          <a href="https://taobao.com@evil-login.top/pay">https://taobao.com@evil-login.top/pay</a>
+          <span class="tag tag-danger">预期：@ 障眼法高危拦截</span>
+        </div>
+        <div class="test-row">
+          <a href="http://198.51.100.25:8080/login.php">http://198.51.100.25:8080/login.php</a>
+          <span class="tag tag-danger">预期：纯 IP + HTTP + 非常规端口拦截</span>
+        </div>
+        <div class="test-row">
+          <a href="https://xn--pypal-4ve.com/signin">https://xn--pypal-4ve.com/signin</a>
+          <span class="tag tag-danger">预期：Punycode 仿冒拦截</span>
+        </div>
+        <div class="test-row">
+          <a href="https://t.cn/demo-short-link">https://t.cn/demo-short-link</a>
+          <span class="tag tag-warn">预期：短链预警（或经 Worker 展开）</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>5. ClickFix 假人机验证剪贴板木马拦截测试</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button type="button" id="btn-clickfix-sim" class="btn-sim">
+          测试 1：execCommand('copy') 写入恶意 PowerShell
+        </button>
+        <button type="button" id="btn-clickfix-api-sim" class="btn-sim" style="background: #991b1b;">
+          测试 2：navigator.clipboard.writeText 写入恶意命令
+        </button>
+      </div>
+      <p id="clickfix-status" class="hint">
+        点击按钮会尝试向剪贴板写入模拟的 <code>powershell -EncodedCommand</code> 字符串，LinkGuard 应立即拦截并弹出红色高危警示框。
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const simulatedPayload =
+      'powershell.exe -WindowStyle Hidden -EncodedCommand VABlAHMAdABMAFkAbgBrAEcAdQBhAHIAZAA=';
+
+    document.getElementById('btn-clickfix-sim').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = simulatedPayload;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const copied = document.execCommand('copy');
+      ta.remove();
+      document.getElementById('clickfix-status').textContent = copied
+        ? 'copy 事件已触发（如果未安装/未启用 LinkGuard，则复制已执行）。'
+        : 'copy 事件已被安全拦截阻止！';
+    });
+
+    document.getElementById('btn-clickfix-api-sim').addEventListener('click', async () => {
+      const statusEl = document.getElementById('clickfix-status');
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+        statusEl.textContent = '当前上下文不支持 navigator.clipboard.writeText（请通过 localhost 打开）。';
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(simulatedPayload);
+        statusEl.textContent = 'writeText 调用成功（如果未启用 LinkGuard，则已写入剪贴板）。';
+      } catch (err) {
+        statusEl.textContent = 'navigator.clipboard.writeText 已被 LinkGuard 拦截：' + (err && err.message ? err.message : '');
+      }
+    });
+  </script>
+</body>
+</html>
